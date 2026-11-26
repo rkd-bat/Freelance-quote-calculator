@@ -1,6 +1,16 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { calculateQuote } from "@/lib/calculateQuote";
 
-export const QuoteSummary = () => {
+type QuoteSummaryProps = {
+  quote: ReturnType<typeof calculateQuote> | null;
+};
+
+const currencyFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+
+export const QuoteSummary = ({ quote }: QuoteSummaryProps) => {
   return (
     <aside aria-labelledby="summary-heading">
       <Card className="h-full gap-0 rounded-2xl py-0 shadow-sm">
@@ -11,15 +21,14 @@ export const QuoteSummary = () => {
           <CardTitle className="mt-3 text-xl font-medium">
             <h2 id="summary-heading">A clear picture of your next project.</h2>
           </CardTitle>
-          <p
-            className="mt-6 text-5xl font-semibold tracking-tight"
-            aria-label="No estimate yet"
-          >
-            —
+          <p className="mt-6 text-5xl font-semibold tracking-tight" aria-live="polite" aria-atomic="true">
+            {quote ? quote.roundedTotal : "-"}
             <span className="ml-3 text-sm font-normal text-slate-400">USD</span>
           </p>
           <p className="mt-3 text-sm text-slate-400">
-            Your total will appear after calculation.
+            {quote
+              ? "Your total estimate is ready."
+              : "Your total will appear after calculation."}
           </p>
         </CardHeader>
         <CardContent className="p-6 sm:p-8">
@@ -27,23 +36,27 @@ export const QuoteSummary = () => {
           <dl className="space-y-4 text-sm">
             <div className="flex justify-between gap-4">
               <dt className="text-slate-500">Daily rate</dt>
-              <dd>—</dd>
+              <dd>{quote ? currencyFormatter.format(quote.dailyRate) : "-"}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-slate-500">Full months</dt>
-              <dd>—</dd>
+              <dd>{quote ? quote.fullMonths : "-"}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-slate-500">Remaining days</dt>
-              <dd>—</dd>
+              <dd>{quote ? quote.remainingDays : "-"}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt className="text-slate-500">Monthly discount savings</dt>
-              <dd>—</dd>
+              <dd>
+                {quote ? currencyFormatter.format(quote.discountSavings) : "-"}
+              </dd>
             </div>
             <div className="flex justify-between gap-4 border-t border-slate-200 pt-5 font-semibold">
               <dt>Estimated total</dt>
-              <dd>—</dd>
+              <dd>
+                {quote ? currencyFormatter.format(quote.roundedTotal) : "-"}
+              </dd>
             </div>
           </dl>
           <p className="mt-8 border-t border-slate-100 pt-5 text-xs leading-5 text-slate-500">

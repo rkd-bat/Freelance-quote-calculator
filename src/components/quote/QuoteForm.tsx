@@ -2,9 +2,28 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Field, FieldLabel, FieldDescription } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { useQuoteForm } from "@/hooks/useQuoteForm";
 import { ArrowUpRight, Clock3 } from "lucide-react";
 
-export const QuoteForm = () => {
+type QuoteFormProps = {
+  quoteForm: ReturnType<typeof useQuoteForm>;
+};
+
+export const QuoteForm = ({ quoteForm }: QuoteFormProps) => {
+  const {
+    projectName,
+    setProjectName,
+    hourlyRate,
+    setHourlyRate,
+    numDays,
+    setNumDays,
+    discount,
+    setDiscount,
+    error,
+    handleSubmit,
+    resetForm
+  } = quoteForm;
+
   return (
     <section aria-labelledby="project-heading">
       <Card className="rounded-2xl shadow-sm h-full">
@@ -12,65 +31,78 @@ export const QuoteForm = () => {
           <CardTitle id="project-heading">Project details</CardTitle>
         </CardHeader>
         <CardContent>
-          <form className="space-y-6" aria-label="Quote details">
+          <form
+            noValidate
+            onSubmit={handleSubmit}
+            className="space-y-6"
+            aria-label="Quote details"
+          >
             <Field>
               <FieldLabel htmlFor="projectName">Project name</FieldLabel>
               <Input
                 id="projectName"
+                value={projectName}
+                onChange={(event) => setProjectName(event.target.value)}
                 name="projectName"
                 type="text"
                 placeholder="e.g. Portfolio website"
                 className="h-12"
               />
+              {/* <p>Project: {projectName}</p> */}
             </Field>
             <div className="grid gap-6 sm:grid-cols-2">
               <Field>
                 <FieldLabel htmlFor="hourlyRate">Hourly rate (USD)</FieldLabel>
                 <Input
                   id="hourlyRate"
+                  value={hourlyRate}
+                  onChange={(event) => setHourlyRate(event.target.value)}
                   name="hourlyRate"
                   type="number"
                   min="0"
                   step="0.01"
                   placeholder="e.g. 89"
-                  aria-describedby="rate-hint"
                   className="h-12"
                 />
-                <FieldDescription id="rate-hint">
-                  Your price per hour.
-                </FieldDescription>
+                {/* <p>Hourly: {hourlyRate}</p> */}
+
+                <FieldDescription>Your price per hour.</FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor="numDays">Working days</FieldLabel>
                 <Input
                   id="numDays"
+                  value={numDays}
+                  onChange={(event) => setNumDays(event.target.value)}
                   name="numDays"
                   type="number"
                   min="1"
                   step="1"
                   placeholder="e.g. 30"
-                  aria-describedby="days-hint"
                   className="h-12"
                 />
-                <FieldDescription id="days-hint">
-                  Total billable days.
-                </FieldDescription>
+                {/* <p>Days: {numDays}</p> */}
+
+                <FieldDescription>Total billable days.</FieldDescription>
               </Field>
             </div>
             <Field>
               <FieldLabel htmlFor="discount">Monthly discount (%)</FieldLabel>
               <Input
                 id="discount"
+                value={discount}
+                onChange={(event) => setDiscount(event.target.value)}
                 name="discount"
                 type="number"
                 min="0"
                 max="100"
                 step="0.1"
                 placeholder="e.g. 10"
-                aria-describedby="discount-hint"
                 className="h-12"
               />
-              <FieldDescription id="discount-hint">
+              {/* <p>Discount: {discount}</p> */}
+
+              <FieldDescription>
                 Applies to full months only. Extra days stay at your regular
                 rate.
               </FieldDescription>
@@ -92,11 +124,17 @@ export const QuoteForm = () => {
             </div>
 
             <Button
-              type="button"
+              type="submit"
               className="h-12 w-full rounded-xl bg-indigo-600 text-white hover:bg-indigo-700"
             >
               Calculate quote <ArrowUpRight aria-hidden="true" />
             </Button>
+
+            <Button type="button" variant="outline" onClick={resetForm}>
+              Reset Form
+            </Button>
+
+            {error && <p role="alert">{error}</p>}
           </form>
         </CardContent>
       </Card>
