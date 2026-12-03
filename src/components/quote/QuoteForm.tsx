@@ -19,9 +19,9 @@ export const QuoteForm = ({ quoteForm }: QuoteFormProps) => {
     setNumDays,
     discount,
     setDiscount,
-    error,
+    fieldErrors,
     handleSubmit,
-    resetForm
+    resetForm,
   } = quoteForm;
 
   return (
@@ -41,6 +41,10 @@ export const QuoteForm = ({ quoteForm }: QuoteFormProps) => {
               <FieldLabel htmlFor="projectName">Project name</FieldLabel>
               <Input
                 id="projectName"
+                aria-invalid={Boolean(fieldErrors.projectName)}
+                aria-describedby={
+                  fieldErrors.projectName ? "projectName-error" : undefined
+                }
                 value={projectName}
                 onChange={(event) => setProjectName(event.target.value)}
                 name="projectName"
@@ -48,6 +52,11 @@ export const QuoteForm = ({ quoteForm }: QuoteFormProps) => {
                 placeholder="e.g. Portfolio website"
                 className="h-12"
               />
+              {fieldErrors.projectName && (
+                <p id="projectName-error" className="text-sm text-red-600">
+                  {fieldErrors.projectName}
+                </p>
+              )}
               {/* <p>Project: {projectName}</p> */}
             </Field>
             <div className="grid gap-6 sm:grid-cols-2">
@@ -55,6 +64,12 @@ export const QuoteForm = ({ quoteForm }: QuoteFormProps) => {
                 <FieldLabel htmlFor="hourlyRate">Hourly rate (USD)</FieldLabel>
                 <Input
                   id="hourlyRate"
+                  aria-invalid={Boolean(fieldErrors.hourlyRate)}
+                  aria-describedby={
+                    fieldErrors.hourlyRate
+                      ? "hourlyRate-error hourlyRate-help"
+                      : "hourlyRate-help"
+                  }
                   value={hourlyRate}
                   onChange={(event) => setHourlyRate(event.target.value)}
                   name="hourlyRate"
@@ -64,14 +79,23 @@ export const QuoteForm = ({ quoteForm }: QuoteFormProps) => {
                   placeholder="e.g. 89"
                   className="h-12"
                 />
+                {fieldErrors.hourlyRate && (
+                  <p id="hourlyRate-error" className="text-sm text-red-600">
+                    {fieldErrors.hourlyRate}
+                  </p>
+                )}
                 {/* <p>Hourly: {hourlyRate}</p> */}
 
-                <FieldDescription>Your price per hour.</FieldDescription>
+                <FieldDescription id="hourlyRate-help">
+                  Your price per hour.
+                </FieldDescription>
               </Field>
               <Field>
                 <FieldLabel htmlFor="numDays">Working days</FieldLabel>
                 <Input
                   id="numDays"
+                  aria-invalid={Boolean(fieldErrors.numDays)}
+                  aria-describedby={fieldErrors.numDays ? "workingDays-error workingDays-help" : "workingDays-help"}
                   value={numDays}
                   onChange={(event) => setNumDays(event.target.value)}
                   name="numDays"
@@ -81,15 +105,20 @@ export const QuoteForm = ({ quoteForm }: QuoteFormProps) => {
                   placeholder="e.g. 30"
                   className="h-12"
                 />
+                {fieldErrors.numDays && (
+                  <p id="workingDays-error" className="text-sm text-red-600">{fieldErrors.numDays}</p>
+                )}
                 {/* <p>Days: {numDays}</p> */}
 
-                <FieldDescription>Total billable days.</FieldDescription>
+                <FieldDescription id="workingDays-help">Total billable days.</FieldDescription>
               </Field>
             </div>
             <Field>
               <FieldLabel htmlFor="discount">Monthly discount (%)</FieldLabel>
               <Input
                 id="discount"
+                aria-invalid={Boolean(fieldErrors.discount)}
+                aria-describedby={fieldErrors.discount ? "discount-error discount-help" : "discount-help"}
                 value={discount}
                 onChange={(event) => setDiscount(event.target.value)}
                 name="discount"
@@ -100,9 +129,12 @@ export const QuoteForm = ({ quoteForm }: QuoteFormProps) => {
                 placeholder="e.g. 10"
                 className="h-12"
               />
+              {fieldErrors.discount && (
+                <p id="discount-error" className="text-sm text-red-600">{fieldErrors.discount}</p>
+              )}
               {/* <p>Discount: {discount}</p> */}
 
-              <FieldDescription>
+              <FieldDescription id="discount-help">
                 Applies to full months only. Extra days stay at your regular
                 rate.
               </FieldDescription>
@@ -133,8 +165,6 @@ export const QuoteForm = ({ quoteForm }: QuoteFormProps) => {
             <Button type="button" variant="outline" onClick={resetForm}>
               Reset Form
             </Button>
-
-            {error && <p role="alert">{error}</p>}
           </form>
         </CardContent>
       </Card>
