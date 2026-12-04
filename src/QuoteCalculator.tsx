@@ -15,8 +15,9 @@ export const QuoteCalculator = () => {
         <QuoteIntro />
         <div className="mt-9 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
           <QuoteForm quoteForm={quoteForm} />
-          <QuoteSummary quote={quoteForm.quote}/>
+          <QuoteSummary quote={quoteForm.quote} />
         </div>
+
         <Footer />
       </main>
     </div>

@@ -1,14 +1,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { calculateQuote } from "@/lib/calculateQuote";
+import { currencyFormatter } from "@/lib/formatCurrency";
 
 type QuoteSummaryProps = {
   quote: ReturnType<typeof calculateQuote> | null;
 };
-
-const currencyFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
 
 export const QuoteSummary = ({ quote }: QuoteSummaryProps) => {
   return (
@@ -21,8 +17,12 @@ export const QuoteSummary = ({ quote }: QuoteSummaryProps) => {
           <CardTitle className="mt-3 text-xl font-medium">
             <h2 id="summary-heading">A clear picture of your next project.</h2>
           </CardTitle>
-          <p className="mt-6 text-5xl font-semibold tracking-tight" aria-live="polite" aria-atomic="true">
-            {quote ? quote.roundedTotal : "-"}
+          <p
+            className="mt-6 text-5xl font-semibold tracking-tight"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            {quote ? currencyFormatter.format(quote.roundedTotal) : "-"}
             <span className="ml-3 text-sm font-normal text-slate-400">USD</span>
           </p>
           <p className="mt-3 text-sm text-slate-400">

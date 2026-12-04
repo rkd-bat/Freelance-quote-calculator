@@ -1,9 +1,12 @@
-import { calculateQuote } from "@/lib/calculateQuote";
-import { quoteSchema } from "@/lib/queoteSchema";
-import { useState } from "react";
-import { type SubmitEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 
-type QuoteResult = ReturnType<typeof calculateQuote>;
+import { calculateQuote } from "@/lib/calculateQuote";
+import { useQuoteHistoryStore } from "@/stores/useQuoteHistoryStore";
+import { quoteSchema } from "@/lib/queoteSchema";
+
+type QuoteResult = ReturnType<typeof calculateQuote> & {
+  projectName: string;
+};
 
 export const useQuoteForm = () => {
   const [projectName, setProjectName] = useState("");
@@ -14,11 +17,12 @@ export const useQuoteForm = () => {
     Partial<Record<keyof typeof quoteSchema.shape, string>>
   >({});
   const [quote, setQuote] = useState<QuoteResult | null>(null);
+  const addQuote = useQuoteHistoryStore((state) => state.addQuote);
 
   const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => {
-    setFieldErrors({});
     event.preventDefault();
 
+    setFieldErrors({});
     setQuote(null);
 
     const quoteResult = quoteSchema.safeParse({
@@ -54,7 +58,27 @@ export const useQuoteForm = () => {
       discount: validatedDiscount,
     } = quoteResult.data;
 
-    setQuote(calculateQuote(validatedRate, validatedDays, validatedDiscount));
+    const result = calculateQuote(
+      validatedRate,
+      validatedDays,
+      validatedDiscount,
+    );
+
+    setQuote({
+      ...result,
+      projectName: quoteResult.data.projectName,
+    });
+  };
+
+  const saveQuote = () => {
+    if (!quote) return;
+
+    addQuote({
+      id: crypto.randomUUID(),
+      projectName: quote.projectName,
+      roundedTotal: quote.roundedTotal,
+      createdAt: new Date().toISOString(),
+    });
   };
 
   const resetForm = () => {
@@ -79,5 +103,6 @@ export const useQuoteForm = () => {
     handleSubmit,
     quote,
     resetForm,
+    saveQuote,
   };
 };
