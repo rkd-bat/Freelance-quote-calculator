@@ -1,12 +1,32 @@
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import type { calculateQuote } from "@/lib/calculateQuote";
-import { currencyFormatter } from "@/lib/formatCurrency";
+import { fetchUsdToMxnRate } from "@/lib/fetchExchangeRate";
+import { mxnFormatter, currencyFormatter } from "@/lib/formatCurrency";
+import { useQuery } from "@tanstack/react-query";
 
 type QuoteSummaryProps = {
   quote: ReturnType<typeof calculateQuote> | null;
 };
 
 export const QuoteSummary = ({ quote }: QuoteSummaryProps) => {
+  const {
+    data: exchangeRateData,
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["exchange-rate", "USD", "MXN"],
+    queryFn: fetchUsdToMxnRate,
+    enabled: quote !== null,
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const totalInMxn =
+    quote !== null && exchangeRateData !== undefined
+      ? quote.roundedTotal * exchangeRateData.rate
+      : null;
+
   return (
     <aside aria-labelledby="summary-heading">
       <Card className="h-full gap-0 rounded-2xl py-0 shadow-sm">
@@ -25,6 +45,43 @@ export const QuoteSummary = ({ quote }: QuoteSummaryProps) => {
             {quote ? currencyFormatter.format(quote.roundedTotal) : "-"}
             <span className="ml-3 text-sm font-normal text-slate-400">USD</span>
           </p>
+
+          {/* Loading */}
+          {quote !== null && isLoading && (
+            <p role="status" className="mt-1 text-sm text-slate-300">
+              Loading exchange rate...
+            </p>
+          )}
+          {/* Error */}
+          {quote !== null && isError && exchangeRateData === undefined && (
+            <div className="mt-1 space-y-2 ">
+              <p role="status" className="text-sm text-slate-300">
+                Could not load the exchange rate.
+              </p>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => refetch()}
+              >
+                Try again
+              </Button>
+            </div>
+          )}
+
+          {totalInMxn !== null && exchangeRateData && (
+            <div className="mt-1">
+              <p className="text-sm text-slate-400">
+                Approx. {mxnFormatter.format(totalInMxn)}
+              </p>
+
+              <p className="text-sm text-slate-400">
+                Exchange rate as of{" "}
+                <time dateTime={exchangeRateData.date}>
+                  {exchangeRateData.date}
+                </time>
+              </p>
+            </div>
+          )}
           <p className="mt-3 text-sm text-slate-400">
             {quote
               ? "Your total estimate is ready."
